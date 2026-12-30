@@ -116,6 +116,14 @@ label.fila{min-height:48px;cursor:pointer}
 .valora,.opciones{display:grid;gap:8px;margin:10px 0 12px}.opciones{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.valora [aria-pressed=true]{background:var(--turquesa);color:#fff}
 .opciones .acierto{background:var(--miel);color:#10292f;opacity:1}
 
+/* ---------- Tono y voz ---------- */
+.tono-cancion .junta{margin-bottom:12px;text-align:center}.tono-cancion .junta button{width:56px;padding:0;font-size:26px}.tono-cancion .junta b{font-size:19px;line-height:1.25}
+.maneras{margin-top:6px}.tarjeta .maneras[open]>summary{display:flex}.maneras summary{min-height:48px;display:flex;align-items:center;gap:8px;font-weight:800;cursor:pointer}
+.maneras button{justify-content:space-between;text-align:left;margin-bottom:8px;color:var(--tinta)}.maneras button span+span{color:var(--acento);text-align:right}
+.franja{position:relative;height:34px;border-radius:10px;background:var(--hoja);margin:8px 0;overflow:hidden}.franja i{position:absolute;inset:0 auto 0 0;background:var(--turquesa);border-radius:10px}
+.franja:not(.ahora-suena){margin-left:92px;overflow:visible}.franja:not(.ahora-suena)+.extremos{margin-left:92px}.franja span{position:absolute;left:-92px;width:88px;text-align:left;top:5px;font-size:15px;font-weight:800}.franja.can i{background:var(--miel)}
+.franja.ahora-suena{height:64px;background:var(--petroleo);border-radius:18px}.ahora-suena b{position:absolute;top:8px;bottom:8px;width:10px;margin-left:-5px;border-radius:9px;background:var(--miel);transition:left .12s}
+
 /* ---------- Listas de canciones ---------- */
 .lista{list-style:none;margin:0;padding:0}
 .lista li{display:flex;align-items:center;border-bottom:1px solid var(--linea)}
@@ -235,7 +243,7 @@ summary>.icono:last-child{margin-left:auto;transition:transform .15s}details[ope
   #menu .marca{display:flex;align-items:center;gap:10px;justify-content:flex-start;font-size:22px;padding-left:4px;margin-bottom:18px}#menu .marca span{display:block}#menu .marca svg{width:44px;height:44px}
   .ficha .zona{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 48px;max-width:1144px;margin:auto}.ficha .zona>*{margin:0;width:100%}
   .ficha .pestanas{display:none}.ficha .panel{display:block!important}.p-letra{grid-row:1/3}.p-cantar{margin-top:32px!important}
-  .ficha .atril{display:block!important}
+  .ficha .atril{display:block!important}.solo-movil{display:none}
   .practica{max-width:1080px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 48px}.practica .tope{grid-column:1/-1}.practica .lateral{display:block}
 }
 @media(max-width:359px){:root{--lado:14px}.pestanas button,.pestanas a{font-size:13px;padding:0;letter-spacing:-.02em}.metro .fila button{padding-inline:10px;font-size:15px}}

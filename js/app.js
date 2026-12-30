@@ -13,20 +13,20 @@ function dibuja() {
   if (/^cierre/.test(r) && !esPaso(r.replace("cierre", "practica") + "-calentar")) r = "hoy";
   const y = scrollY, [zona, ...resto] = r.split("-"), arg = resto.join("-"), nueva = r !== rutaAntes;
   if (nueva) {
-    paraTodo(); vista.oido = null; vista.editando = false; vista.colocar = null;
-    if (zona === "cancion") vista.tab = "letra";
+    paraTodo(); vista.oido = null; vista.voz = null; vista.editando = false; vista.colocar = null;
+    if (zona === "cancion") { vista.tab = vista.abrir || "letra"; vista.abrir = null; }
     if (zona === "practica") { vista.vuelta = r; vista.sesion = Number(resto[1]); vista.semana = Number(resto[0]); if (resto[2] !== "repaso") vista.preguntas = 0; }
-    else if (!["herramientas","cancion"].includes(zona)) vista.vuelta = null;
+    else if (!["herramientas","cancion","voz"].includes(zona)) vista.vuelta = null;
   }
   if (zona === "semana") { const s = Math.min(52, Math.max(1, Number(arg) || 1)); if (nueva && s !== vista.semana) vista.sesion = null; vista.semana = s; }
   if (zona === "hoy" && nueva && vista.semana !== null && vista.semana !== semActual()) vista.semana = vista.sesion = null;
   const P = {hoy:pantallaHoy, semana:pantallaHoy, practica:() => pantallaPractica(arg), canciones:pantallaCanciones, cancion:() => pantallaCancion(arg), herramientas:() => pantallaHerramientas(arg),
-    ano:() => pantallaAno(-1), cierre:() => pantallaCierre(arg), copia:() => pantallaAno(-1), movil:() => pantallaAno(-1), plan:() => pantallaAno(-1), progreso:() => pantallaAno(-1), mes:() => pantallaAno(Number(arg) - 1)};
+    ano:() => pantallaAno(-1), voz:() => pantallaVoz(cancionDe(arg) ? arg : ""), cierre:() => pantallaCierre(arg), copia:() => pantallaAno(-1), movil:() => pantallaAno(-1), plan:() => pantallaAno(-1), progreso:() => pantallaAno(-1), mes:() => pantallaAno(Number(arg) - 1)};
   document.body.classList.toggle("enfocada", zona === "practica" || zona === "cierre");
   // Si vienes de una sesión, un botón te devuelve a ella
   $("#pantalla").innerHTML = (P[zona] || pantallaHoy)() + (vista.vuelta && zona !== "practica" ? `<a class="boton regreso" href="#${vista.vuelta}">${icono("izq")}Volver a la sesión</a>` : "");
   document.body.classList.toggle("con-regreso", !!vista.vuelta && zona !== "practica");
-  $("#menu").innerHTML = menu({semana:"hoy", plan:"ano", progreso:"ano", mes:"ano", copia:"ano", movil:"ano", cancion:"canciones"}[zona] || (P[zona] ? zona : "hoy"));
+  $("#menu").innerHTML = menu({semana:"hoy", plan:"ano", progreso:"ano", mes:"ano", copia:"ano", movil:"ano", cancion:"canciones", voz:arg ? "canciones" : "herramientas"}[zona] || (P[zona] ? zona : "hoy"));
   if (nueva) { scrollTo(0, 0); const e = $("#ancla-" + (zona === "mes" ? "mes-" + arg : zona)); if (e) e.scrollIntoView(); } else scrollTo(0, y);
   rutaAntes = r; pintaCrono();
 }
@@ -74,7 +74,7 @@ function deslizar(si) {
 
 /* ---------- Metrónomo y afinador en pantalla ---------- */
 function abreMetro(o) {
-  Metronomo.para(); Object.assign(Metronomo, {bpm:o.bpm || 70, comp:o.comp || 4, patron:o.patron || "pulso", acordes:o.acordes.filter(a => ACORDES[a])});
+  Metronomo.para(); Object.assign(Metronomo, {cejilla:o.cejilla || 0, bpm:o.bpm || 70, comp:o.comp || 4, patron:o.patron || "pulso", acordes:o.acordes.filter(formaDe)});
   if (location.hash === "#herramientas-metronomo") dibuja(); else location.hash = "herramientas-metronomo";
 }
 Metronomo.alPaso = (p, c) => {
@@ -99,6 +99,31 @@ function oirTab(t) {
   oirTab.fin = c;
 }
 
+/* ---------- Escuchar la voz ---------- */
+async function escuchaVoz(fase) {
+  const larga = fase !== "can", ruta = rutaAntes;                    // tu voz: notas mantenidas. La canción: notas más breves
+  Voz.limpia(); vista.voz = {...vista.voz, fase, r:null};
+  dibuja(); scrollTo(0, 0); sinDormir();
+  try {
+    await Micro.abre(f => {
+      const n = $("#v-nota"); if (!n) return Micro.cierra();
+      const m = Voz.oye(f, larga ? 6 : 3), a = $("#v-aguja"); a.hidden = m === null;
+      if (m !== null) { n.textContent = nombreNota(m); a.style.left = enFranja(m) + "%"; }
+      const r = Voz.extremos(larga ? 1 : 3), F = FASES[fase]; if (!r) return;
+      vista.voz.r = r; $("#v-que").textContent = F.va + (larga ? ": " + nombreNota(r[fase]) : " " + nombreNota(r.lo) + " a " + nombreNota(r.hi));
+      $("#v-sigue").disabled = !larga && Voz.firmes < 40;            // unos segundos de canto como mínimo
+    }, 900);
+  } catch (e) { if (rutaAntes !== ruta) return; vista.voz = null; dibuja(); avisa("No hay acceso al micrófono. También puedes subir o bajar el tono de oído en la canción."); }
+}
+function sigueVoz() {
+  const v = vista.voz, r = v.r; if (!r) return;
+  if (v.fase === "lo") { v.lo = r.lo; return escuchaVoz("hi"); }
+  if (v.fase === "hi" && r.hi - v.lo < 5) return avisa("Entre las dos notas hay muy poca distancia. Prueba a subir un poco más.");
+  Micro.cierra();
+  if (v.fase === "hi") S.voz = {lo:v.lo, hi:r.hi}; else S.rangos[rutaAntes.slice(4)] = r;
+  vista.voz = null; guarda(); dibuja(); scrollTo(0, 0);
+}
+
 /* ---------- Contador de cambios ---------- */
 const cuenta = {r:null};
 function cuentaAtras() {
@@ -117,12 +142,12 @@ function recupera(texto) { try { const n = limpia(JSON.parse(texto)); S = n; gua
    ============================================================ */
 document.addEventListener("click", async ev => {
   const b = ev.target.closest("button"); if (!b) return; const d = b.dataset;
-  if (d.tab) { vista.tab = d.tab; deslizar(false); $(".ficha").dataset.tab = d.tab; document.querySelectorAll(".pestanas [data-tab]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
+  if (d.tab) { vista.tab = d.tab; deslizar(false); $(".ficha").dataset.tab = d.tab; document.querySelectorAll(".pestanas [data-tab]").forEach(x => x.setAttribute("aria-pressed", x.dataset.tab === d.tab)); if (!b.closest(".pestanas")) scrollTo(0, 0); return; }
   if (d.lista) { vista.lista = d.lista; return dibuja(); }
   if (d.nivel !== undefined) { vista.filtro.n = d.nivel; document.querySelectorAll("[data-nivel]").forEach(x => x.setAttribute("aria-pressed", x === b)); $("#cancionero").innerHTML = listaCancionero(); return; }
   if (d.salir) return irSemana(Number(d.salir), true);
   if (d.pasoIr) { location.hash = "practica-" + claveSesion() + "-" + d.pasoIr; return; }
-  if (d.acorde) return Audio_.rasguea(d.acorde);
+  if (d.acorde) return Audio_.rasguea(d.acorde, 0, false, 0, 0, Number(d.mas));
   if (d.irSemana) return irSemana(Number(d.irSemana));
   if (d.sesion) { vista.sesion = Number(d.sesion); return dibuja(); }
   if (d.hecha) { S.ses[d.hecha] = Date.now(); delete S.bloques[d.hecha]; if (S.crono && S.crono.clave === d.hecha) S.crono = null; vista.sesion = Number(d.hecha.split("-")[1]); guarda(); dibuja(); return avisa("Sesión guardada."); }
@@ -157,8 +182,16 @@ document.addEventListener("click", async ev => {
   if (d.oido) { vista.oido = {m:d.oido}; $("#oido").innerHTML = oido(); return; }
   if (d.dice) { const o = vista.oido, p = S.oido[o.m] = S.oido[o.m] || [0, 0]; o.dicho = d.dice; p[1]++; if (OIDO[o.m].r(o.ac) === d.dice) p[0]++; guarda(); $("#oido").innerHTML = oido(); return; }
   if (d.metro) return abreMetro({...LECCIONES[d.metro - 1].metro, bpm:Number(d.a)});
-  if (d.metroCancion) { const c = cancionDe(d.metroCancion), r = c.partes ? c.partes[0][1].split(" ").map(a => a === "G" && c.ac.includes("G4") ? "G4" : a) : c.ac; return abreMetro({bpm:Math.round((c.bpm || 80) * .75), comp:c.comp, patron:"pulso", acordes:r}); }
+  if (d.metroCancion) {
+    const c = cancionDe(d.metroCancion), T = tonoDe(c), r = c.partes ? acordesDeTexto(c.partes[0][1]) : c.ac;
+    return abreMetro({bpm:Math.round((c.bpm || 80) * .75), comp:c.comp, patron:"pulso", cejilla:T.traste, acordes:r.map(a => T.d ? mueve(verAc(a), T.d) : a === "G" && c.ac.includes("G4") ? "G4" : a)});
+  }
   if (d.fav) { if (S.fav[d.fav]) delete S.fav[d.fav]; else S.fav[d.fav] = 1; guarda(); const si = !!S.fav[d.fav]; b.setAttribute("aria-pressed", si); return; }
+  // Tono y voz
+  if (d.tono) { const c = cancionDe(rutaAntes.slice(8)), s = Number(d.tono); ponTono(c, s ? tonoDe(c).s + s : 0); dibuja(); const e = $(`[data-tono="${d.tono}"]`); if (e) e.focus({preventScroll:true}); return; }
+  if (d.traste) { const c = cancionDe(rutaAntes.slice(8)); ponTono(c, tonoDe(c).s, Number(d.traste)); return dibuja(); }
+  if (d.usaTono) { const c = cancionDe(rutaAntes.slice(4)); ponTono(c, Number(d.usaTono)); vista.abrir = "acordes"; location.hash = "cancion-" + c.id; return avisa("Listo, la letra y los acordes ya están en tu tono."); }
+  if (d.voz) return escuchaVoz(d.voz);
   // Letra
   if (d.guardarLetra) { const t = Letra.convierte($("#texto-letra").value); if (!t) return avisa("Pega primero la letra."); S.letras[d.guardarLetra] = t; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); delete S.borrador[d.guardarLetra]; vista.editando = false; guarda(); dibuja(); scrollTo(0, 0); return avisa(GUARDA_BIEN ? "Letra guardada en este navegador." : "No se ha podido guardar en este navegador."); }
   if (b.id === "pega") { const t = $("#texto-letra"); try { t.value = await navigator.clipboard.readText(); t.dispatchEvent(new Event("input", {bubbles:true})); } catch (e) { t.focus(); avisa("Mantén pulsado el recuadro y elige Pegar."); } return; }
@@ -167,7 +200,7 @@ document.addEventListener("click", async ev => {
   if (d.borrarLetra) { if (d.seguro) { delete S.letras[d.borrarLetra]; delete S.borrador[d.borrarLetra]; vista.editando = false; guarda(); dibuja(); return avisa("Letra borrada."); } d.seguro = 1; b.textContent = "Pulsa otra vez para borrar"; return; }
   if (d.colocar) { deslizar(false); const c = cancionDe(d.colocar); vista.colocar = vista.colocar !== null ? null : verAc((c.ac || ["G"])[0]); return dibuja(); }
   if (d.elige !== undefined) { vista.colocar = d.elige; document.querySelectorAll("[data-elige]").forEach(x => x.setAttribute("aria-pressed", x === b)); return; }
-  if (d.trozo) { const id = rutaAntes.slice(8), [l, k] = d.trozo.split(",").map(Number); S.letras[id] = Letra.coloca(S.letras[id], l, k, vista.colocar); guarda(); b.querySelector("b").textContent = vista.colocar; return; }
+  if (d.trozo) { const id = rutaAntes.slice(8), [l, k] = d.trozo.split(",").map(Number); S.letras[id] = Letra.coloca(S.letras[id], l, k, vista.colocar); guarda(); b.querySelector("b").textContent = mueve(vista.colocar, tonoDe(cancionDe(id)).d); return; }
   if (d.tam) { vista.tam = Math.min(34, Math.max(14, (vista.tam || 19) + Number(d.tam))); $("#letra").style.setProperty("--tam", vista.tam + "px"); return; }
   // Afinador
   if (d.cuerda) { const i = Number(d.cuerda); Afinador.cuerda = i; marcaCuerda(); if (!Afinador.activo()) { Audio_.suena(Audio_.CUERDAS[i], Audio_.motor().currentTime + .02, .6); $("#af-nota").textContent = NOMBRES_CUERDA[i]; $("#af-que").textContent = "Iguala esta nota"; } return; }
@@ -178,6 +211,8 @@ document.addEventListener("click", async ev => {
       if (!o.ac || o.dicho) { let n; do n = l[Math.floor(Math.random() * l.length)]; while (n === o.ac); o.ac = n; o.dicho = null; $("#oido").innerHTML = oido(); }
       return Audio_.rasguea(o.ac);
     }
+    case "v-otra": return escuchaVoz(vista.voz.fase);
+    case "v-sigue": return sigueVoz();
     case "instala": if (instalar) { instalar.prompt(); instalar = null; } else $("#instala-pasos").hidden = false; return;
     case "af-auto": Afinador.cuerda = null; return marcaCuerda();
     case "af-micro":
@@ -211,10 +246,11 @@ document.addEventListener("input", ev => {
   else if (e.id === "vel") vista.vel = Number(e.value);
   else if (e.id === "m-bpm") ponBpm(Number(e.value));
   else if (e.id === "m-sonar") Metronomo.sonar = e.checked;
+  else if (e.id === "m-cej") { Metronomo.cejilla = Number(e.value); const n = $("#m-cejilla"); n.hidden = !Metronomo.cejilla; n.textContent = "Suena con la cejilla en el traste " + Metronomo.cejilla; }
   else if (e.id === "m-clic") Metronomo.clic = e.checked;
   else if (e.id === "m-comp" || e.id === "m-pat") { const va = Metronomo.activo(); Metronomo.para(); if (e.id === "m-comp") Metronomo.comp = Number(e.value); else Metronomo.patron = e.value; $("#m-golpes").innerHTML = golpes(); if (va) Metronomo.empieza(); }
   else if (e.id === "m-ac") {
-    const l = e.value.trim().split(/\s+/).filter(Boolean).map(a => a.replace("*", " fácil").replace("+", " cejilla")), mal = l.filter(a => !ACORDES[a]);
+    const l = e.value.trim().split(/\s+/).filter(Boolean).map(a => a.replace("*", " fácil").replace("+", " cejilla")), mal = l.filter(a => !formaDe(a));
     if (l.length && !mal.length) { Metronomo.acordes = l; if (!Metronomo.activo()) Metronomo.alPaso(-1, 0); }
     $("#m-mal").textContent = mal.length ? "No conozco: " + mal.join(", ") + ". Mira la lista en Acordes." : "Añade * para la versión fácil, como F*, y + para la de cejilla, como G+.";
   }

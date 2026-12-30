@@ -9,7 +9,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const EN_CLAUDE = !!window.claude;
 let descargas = null;
 // Lo que solo importa mientras la app está abierta (no se guarda)
-let vista = { semana:null, sesion:null, tab:"letra", editando:false, colocar:null, lista:"plan", filtro:{q:"", e:"", n:""}, vuelta:null };
+let vista = { semana:null, sesion:null, tab:"letra", editando:false, colocar:null, lista:"plan", filtro:{q:"", e:"", n:""}, vuelta:null, voz:null };
 
 const cancionDe = id => PLAN.find(c => c.id === id) || CANCIONERO.find(c => c.id === id);
 const semActual = () => Math.min(52, Math.max(1, semanaDeHoy()));
@@ -36,7 +36,7 @@ const menu = activa => `<div class="marca">${LOGO}<span>GuitaLab</span></div>` +
 const cabecera = (t, sub, volver) => `<header class="cab oscura"><div>${volver || ""}<h1>${t}</h1>${sub ? `<p>${sub}</p>` : ""}</div></header>`;
 
 function diagrama(nombre) {
-  const a = ACORDES[nombre]; if (!a) return "";
+  const a = formaDe(nombre); if (!a) return "";
   const tr = [...a.trastes], de = [...a.dedos], x = i => 16 + i * 14, y = f => 26 + (f - 0.5) * 19;
   let s = '<svg viewBox="0 0 102 112" aria-hidden="true"><path stroke="currentColor" stroke-width="5" d="M14.5 25h73"/><g stroke="currentColor" opacity=".45">';
   for (let f = 1; f <= 4; f++) s += `<path d="M16 ${26 + f * 19}h70"/>`;
@@ -55,9 +55,9 @@ function diagrama(nombre) {
   return s + "</svg>";
 }
 const verAc = a => (ACORDES[a] && ACORDES[a].ver) || a;
-const botonAcorde = (n, nombre) => ACORDES[n] ? `<button class="ac" data-acorde="${esc(n)}" aria-label="Escuchar ${esc(ACORDES[n].nombre)}">${esc(nombre ? n : verAc(n))}${diagrama(n)}${nombre ? `<small>${esc(ACORDES[n].nombre)}</small>` : ""}</button>` : `<span class="chip">${esc(n)}</span>`;
-const acordesDe = l => `<div class="acordes">${l.map(n => botonAcorde(n)).join("")}</div>`;
-const tablaPartes = C => `<table class="tabla">${C.partes.map(([n, r]) => `<tr><td>${esc(n)}</td><td><b>${esc(r)}</b></td></tr>`).join("")}</table>`;
+const botonAcorde = (n, nombre, mas) => formaDe(n) ? `<button class="ac" data-acorde="${esc(n)}" data-mas="${mas || 0}" aria-label="Escuchar ${esc(formaDe(n).nombre)}">${esc(nombre ? n : verAc(n))}${diagrama(n)}${nombre ? `<small>${esc(ACORDES[n].nombre)}</small>` : ""}</button>` : `<span class="chip">${esc(n)}</span>`;
+const acordesDe = (l, mas) => `<div class="acordes">${l.map(n => botonAcorde(n, false, mas)).join("")}</div>`;
+const tablaPartes = C => `<table class="tabla">${C.partes.map(([n, r]) => `<tr><td>${esc(n)}</td><td><b>${esc(mueveTexto(r, tonoDe(C).d))}</b></td></tr>`).join("")}</table>`;
 
 // La tapa de la guitarra de la portada: boca, roseta y seis cuerdas
 const TAPA = `<svg viewBox="0 0 400 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -164,11 +164,11 @@ function contenido(id, sem, ses, L, C) {
     const m = L.metro, aj = ajuste(sem, ses), bpm = Math.max(35, m.bpm + aj);
     return (ses === 3 ? "<p>Hoy basta con que trabajes el paso que peor te haya salido en las sesiones anteriores.</p>" : "") + `<ol>${L.pasos.map(p => `<li>${esc(p)}</li>`).join("")}</ol>`
       + `<div class="tarjeta"><span class="nota">Sabrás que lo tienes cuando</span><p style="margin:0"><b>${esc(L.meta)}</b></p></div>` + (L.tab ? tablatura(L.tab, sem) : "")
-      + `<div class="fila" style="margin:18px 0"><button data-metro="${sem}" data-a="${bpm}">Abrir el metrónomo a ${bpm}</button><a class="boton" href="https://www.youtube.com/results?search_query=${encodeURIComponent(L.ver)}" target="_blank" rel="noopener">Verlo en YouTube${icono("fuera")}</a></div>`
+      + `<div class="fila" style="margin:18px 0"><button data-metro="${sem}" data-a="${bpm}">Abrir el metrónomo a ${bpm}</button><a class="boton" href="https://www.youtube.com/results?search_query=${encodeURIComponent(L.ver)}" target="_blank" rel="noopener">Verlo en YouTube${icono("fuera")}</a>${L.voz ? `<a class="boton" href="#voz-${C.id}">${icono("micro")}Buscar mi tono</a>` : ""}</div>`
       + (aj ? `<p class="nota">${aj < 0 ? "Como el último día te costó, hoy empezamos un poco más despacio." : "Como el último día te salió bien, hoy vamos un poco más rápido."}</p>` : "")
       + `<p class="nota">Toca un acorde para oír cómo suena.</p>${acordesDe([...new Set(m.acordes)])}` + (ses > 1 ? plegable("Volver a leer la teoría", L.explica.map(p => `<p>${esc(p)}</p>`).join("")) : "");
   }
-  if (id === "cancion") return `<p>${esc(L.cancion)}</p><p><a class="boton" href="#cancion-${C.id}">${icono("canciones")}Abrir ${esc(C.t)}</a></p>${C.partes && !L.repaso ? "<h3>Acordes por partes</h3>" + tablaPartes(C) : ""}`;
+  if (id === "cancion") return `<p>${esc(L.cancion)}</p><p><a class="boton" href="#cancion-${C.id}">${icono("canciones")}Abrir ${esc(C.t)}</a></p>${C.partes && !L.repaso ? "<h3>Acordes por partes</h3>" + avisoTono(C) + tablaPartes(C) : ""}`;
   return `<ol style="--desde:${pasoSem[0] - 1}">${pasoSem.map(p => `<li><b>${PASOS_CANTAR[p - 1].t}.</b> ${PASOS_CANTAR[p - 1].d}</li>`).join("")}</ol>
     <p>Quédate en este punto hasta que te salga tres veces seguidas, aunque te lleve varios días. ${ses === 3 ? "Hoy te animo a grabarte con el móvil. A casi nadie le gusta oírse, pero es la mejor manera de darte cuenta de lo que has mejorado." : ""}</p><p><a class="boton" href="#cancion-${C.id}">${icono("canciones")}Abrir la letra</a></p>`;
 }
@@ -208,12 +208,13 @@ function pantallaCanciones() {
 
 function pantallaCancion(id) {
   const c = cancionDe(id); if (!c) return cabecera("No encuentro esa canción") + '<section class="zona"><a class="boton" href="#canciones">Volver a Canciones</a></section>';
-  const mes = PLAN.indexOf(c), paso = S.paso[id] || 0, datos = [c.cejilla ? `Cejilla en el traste ${c.cejilla}` : c.cejilla === 0 ? "Sin cejilla" : "", c.bpm ? `${c.bpm} pulsos por minuto` : "", c.bpm ? (c.comp === 6 ? "6/8" : "4/4") : ""].filter(Boolean).join(" · ");
+  const mes = PLAN.indexOf(c), paso = S.paso[id] || 0, T = tonoDe(c), datos = [T.traste ? `Cejilla en el traste ${T.traste}` : c.cejilla === 0 || T.s ? "Sin cejilla" : "", T.s ? distancia(T.s) : "", c.bpm ? `${c.bpm} pulsos por minuto` : "", c.bpm ? (c.comp === 6 ? "6/8" : "4/4") : ""].filter(Boolean).join(" · ");
+  const ac = T.d ? [...new Set((c.ac || []).map(a => mueve(verAc(a), T.d)))] : c.ac || [];
   return `<div class="ficha" data-tab="${vista.tab}">${cabecera(esc(c.t), esc(c.a) + (datos ? `<br><span class="nota">${datos}</span>` : ""), `<a class="volver" href="#canciones">${icono("izq")}Canciones</a>`)}
   <section class="zona">
     <div class="pestanas">${[["letra","Letra"],["acordes","Acordes"],["cantar","Cantar"]].map(([v, t]) => `<button data-tab="${v}" aria-pressed="${vista.tab === v}">${t}</button>`).join("")}</div>
     <div class="panel p-letra">${zonaLetra(c)}</div>
-    <div class="panel p-acordes"><h2>Acordes</h2>${c.ac ? `<p class="nota">Toca un acorde para oírlo.${c.ac.includes("F") || c.ac.includes("Bm") ? " Hay versiones fáciles de F y Bm en Herramientas." : ""}</p>${acordesDe(c.ac)}<p><button class="principal" data-metro-cancion="${id}">${icono("play")}Practicar con el metrónomo</button></p>` : "<p>Todavía no he preparado los acordes de esta canción, pero si pegas una letra que los lleve, la app los reconocerá.</p>"}
+    <div class="panel p-acordes">${tarjetaTono(c)}<h2>Acordes</h2>${c.ac ? `<p class="nota">Toca un acorde para oírlo.${ac.includes("F") || ac.includes("Bm") ? " Hay versiones fáciles de F y Bm en Herramientas." : ""}</p>${acordesDe(ac, T.traste)}<p><button class="principal" data-metro-cancion="${id}">${icono("play")}Practicar con el metrónomo</button></p>` : "<p>Todavía no he preparado los acordes de esta canción, pero si pegas una letra que los lleve, la app los reconocerá.</p>"}
       ${c.partes ? `<h3 style="margin-top:22px">Por partes</h3>${tablaPartes(c)}<p>${esc(c.nota)}</p>` : ""}
       <p><a class="boton" href="https://open.spotify.com/search/${encodeURIComponent(c.t + " " + c.a)}" target="_blank" rel="noopener">Escuchar en Spotify${icono("fuera")}</a></p>
       ${c.fuente ? `<p class="nota">${c.contrastada ? "Los acordes coinciden en dos fuentes." : "Acordes de una sola transcripción, sin contrastar."} <a href="${c.fuente}" target="_blank" rel="noopener">Ver la fuente</a></p>` : c.ac ? '<p class="nota">Acordes de una sola transcripción, sin contrastar con la grabación.</p>' : ""}</div>
@@ -228,16 +229,16 @@ function resumenLetra(texto) {
   const n = t.split("\n").filter(l => l.trim()).length, a = acordesEn(t).length;
   return `${n} ${n === 1 ? "línea" : "líneas"}. ` + (a ? `${a} ${a === 1 ? "acorde reconocido" : "acordes reconocidos"}: quedarán encima de su palabra.` : "No veo acordes. Podrás ponerlos después tocando cada palabra.");
 }
-function versos(texto, poner) {
+function versos(texto, poner, d) {
   return texto.split("\n").map((l, i) => {
     const t = Letra.titulo(l); if (t) return `<h3>${esc(t)}</h3>`;
     if (!l.trim()) return '<div class="v"></div>';
     const z = Letra.trozos(l), hay = poner || z.some(x => x.c);
-    return `<div class="l ${hay ? "" : "sin"}">${z.map((x, k) => x.s ? " " : `<${poner ? `button data-trozo="${i},${k}"` : "span"} class="p"><b>${esc(x.c)}</b>${esc(x.w) || "&nbsp;"}</${poner ? "button" : "span"}>`).join("")}</div>`;
+    return `<div class="l ${hay ? "" : "sin"}">${z.map((x, k) => x.s ? " " : `<${poner ? `button data-trozo="${i},${k}"` : "span"} class="p"><b>${esc(mueve(x.c, d))}</b>${esc(x.w) || "&nbsp;"}</${poner ? "button" : "span"}>`).join("")}</div>`;
   }).join("");
 }
 function zonaLetra(c) {
-  const id = c.id, texto = S.letras[id], borr = S.borrador[id] !== undefined ? S.borrador[id] : texto || "";
+  const id = c.id, d = tonoDe(c).d, texto = S.letras[id], borr = S.borrador[id] !== undefined ? S.borrador[id] : texto || "";
   const caja = `<textarea id="texto-letra" data-id="${id}" spellcheck="false" placeholder="Pega aquí la letra">${esc(borr)}</textarea><p class="nota" id="resumen" role="status" style="margin:8px 0 12px">${resumenLetra(borr)}</p>`;
   if (!texto) return `<div class="guia"><h2>Falta la letra</h2>
     <p>Las letras tienen derechos de autor y por eso la app no las trae de serie. Solo tienes que añadirla una vez y se quedará guardada en este dispositivo.</p>
@@ -245,17 +246,63 @@ function zonaLetra(c) {
     <li><b>Copia todo el texto,</b> desde el primer verso hasta el último, y vuelve aquí.</li>
     <li class="caja"><label for="texto-letra"><b>Pégalo aquí.</b> Mantén pulsado el recuadro y elige Pegar.</label>${EN_CLAUDE ? "" : `<button id="pega" class="ancho" style="margin:0 0 10px">${icono("pegar")}Pegar lo copiado</button>`}${caja}<button class="principal ancho" style="margin:0" data-guardar-letra="${id}">Guardar la letra</button></li></ol>
     <div class="muestra"><span class="nota">Así quedará (frase de ejemplo)</span><div class="letra" style="padding:0">${versos("[G]Esta frase es [C]solo un ejemplo", false)}</div></div></div>`;
-  if (vista.editando) return `<h2>Editar la letra</h2><label for="texto-letra" class="nota">Los acordes van entre corchetes, pegados a su palabra: [G]Hola</label>${caja}
+  if (vista.editando) return `<h2>Editar la letra</h2><label for="texto-letra" class="nota">Los acordes van entre corchetes, pegados a su palabra: [G]Hola.${S.tonos[id] ? " Aquí los ves en el tono original, y al guardar la app los vuelve a pasar al tuyo." : ""}</label>${caja}
     <div class="fila"><button class="principal" data-guardar-letra="${id}">Guardar</button><button data-cancelar="${id}">Cancelar</button><button class="plano" data-borrar-letra="${id}">Borrar la letra</button></div>`;
   if (vista.colocar !== null) {
     const op = [...new Set([...(c.ac || []).map(verAc), ...acordesEn(texto), ...(c.ac ? [] : ["C","D","Em","G","Am","A","E","F","Bm","Dm"])])];
     return `<div class="eligeac"><div class="fila junta"><span class="crece"><b>Elige un acorde</b> y toca la palabra donde entra.</span><button class="principal" data-colocar="${id}">Listo</button></div>
-      <div class="fichas">${op.map(a => `<button data-elige="${esc(a)}" aria-pressed="${vista.colocar === a}">${esc(a)}</button>`).join("")}<button data-elige="" aria-pressed="${vista.colocar === ""}">Quitar</button></div></div>
-      <div class="letra colocar" id="letra" style="--tam:${vista.tam || 19}px">${versos(texto, true)}</div>`;
+      <div class="fichas">${op.map(a => `<button data-elige="${esc(a)}" aria-pressed="${vista.colocar === a}">${esc(mueve(a, d))}</button>`).join("")}<button data-elige="" aria-pressed="${vista.colocar === ""}">Quitar</button></div></div>
+      <div class="letra colocar" id="letra" style="--tam:${vista.tam || 19}px">${versos(texto, true, d)}</div>`;
   }
   return `${acordesEn(texto).length ? "" : `<div class="guia" style="margin-bottom:18px"><h3>Esta letra no tiene acordes</h3><p>Puedes ponerlos tú eligiendo el acorde y tocando la palabra en la que cambia. Solo hay que hacerlo una vez.</p><button class="principal" data-colocar="${id}">Colocar los acordes</button></div>`}
-    <div class="letra" id="letra" style="--tam:${vista.tam || 19}px"><div class="fila" style="font-size:16px;margin-bottom:14px">${acordesEn(texto).length ? `<button data-colocar="${id}">Cambiar acordes</button>` : ""}<button data-editar="${id}">Editar texto</button></div>${versos(texto, false)}</div>
+    <div class="letra" id="letra" style="--tam:${vista.tam || 19}px"><div class="fila" style="font-size:16px;margin-bottom:14px">${acordesEn(texto).length ? `<button class="solo-movil" data-tab="acordes">Cambiar el tono</button><button data-colocar="${id}">Cambiar acordes</button>` : ""}<button data-editar="${id}">Editar texto</button></div>${versos(texto, false, d)}</div>
     <div class="atril"><div><button class="redondo miel" id="desliza" aria-label="Avanzar sola">${icono("play")}</button><label>Velocidad de avance<input id="vel" type="range" min="1" max="20" value="${vista.vel || 6}"></label><button data-tam="-2" aria-label="Letra más pequeña">A−</button><button data-tam="2" aria-label="Letra más grande">A+</button></div></div>`;
+}
+
+/* ---------- TONO Y VOZ ---------- */
+const comoSeToca = (traste, ac) => `${traste ? `Pon la cejilla en el traste ${traste}` : "Toca sin cejilla"} y usa ${ac.length > 1 ? "las posturas" : "la postura"} ${ac.map(esc).join(", ")}.`;
+const avisoTono = c => { const T = tonoDe(c); return T.s || T.d ? `<p class="nota">Están en el tono que elegiste, con ${T.traste ? "la cejilla en el traste " + T.traste : "la guitarra sin cejilla"}.${T.d ? " El ejercicio y las explicaciones de la semana siguen usando los acordes originales." : ""}</p>` : ""; };
+function tarjetaTono(c) {
+  if (!baseDe(c).length) return "";
+  const T = tonoDe(c), l = maneras(c, T.s), esta = l.find(m => m.traste === T.traste), otras = l.filter(m => m.traste !== T.traste).slice(0, 3);
+  return `<div class="tarjeta tono-cancion" style="margin-top:0"><h2>Tono</h2>
+    <div class="fila junta"><button data-tono="-1" ${T.s <= -6 ? "disabled" : ""} aria-label="Bajar un semitono">−</button><b class="crece" role="status">${distancia(T.s)}</b><button data-tono="1" ${T.s >= 6 ? "disabled" : ""} aria-label="Subir un semitono">+</button></div>
+    <p>${comoSeToca(T.traste, esta.ac)}${T.s && !T.d ? " Son las mismas posturas de siempre." : ""}</p>
+    <div class="fila"><a class="boton principal" href="#voz-${c.id}">${icono("micro")}Buscar mi tono</a>${S.tonos[c.id] ? '<button data-tono="0">Volver al original</button>' : ""}</div>
+    <details class="maneras"><summary>Otras posturas en este tono${icono("der")}</summary>${otras.map(m => `<button class="ancho" data-traste="${m.traste}"><span>${m.traste ? "Cejilla en el " + m.traste : "Sin cejilla"}</span><span>${m.ac.map(esc).join(" ")}</span></button>`).join("")}</details>
+    ${c.cejilla === undefined ? '<p class="nota" style="margin:10px 0 0">La fuente de los acordes no aclara si la grabación lleva cejilla. Toca encima de ella para comprobar que coinciden antes de cambiar el tono.</p>' : ""}</div>`;
+}
+// La franja que enseña las notas de grave a aguda: tu zona, la de la canción y lo que cantas ahora
+const enFranja = m => Math.max(0, Math.min(100, (m - 36) / 48 * 100));
+const franja = (r, clase, t) => `<div class="franja ${clase}"><i style="left:${enFranja(r.lo)}%;width:${Math.max(2, enFranja(r.hi) - enFranja(r.lo))}%"></i>${t ? `<span>${t}</span>` : ""}</div>`;
+const FASES = {
+  lo:{t:"Tu nota más grave", d:"Canta una «a» cómoda y ve bajando poco a poco, como si bajaras una escalera. Quédate un segundo en cada nota y para cuando la voz empiece a perderse.", va:"La más grave hasta ahora", sigue:"Seguir con la aguda"},
+  hi:{t:"Tu nota más aguda", d:"Vuelve a tu «a» cómoda y ahora ve subiendo. Detente en la última nota que te salga sin apretar la garganta, aunque sepas que gritando llegarías más arriba.", va:"La más aguda hasta ahora", sigue:"Guardar mi voz"},
+  can:{t:"Por dónde se mueve la canción", d:"Pon la canción con auriculares, mejor si suena en otro aparato, y canta encima el estribillo y un trozo de la estrofa. Deja la guitarra para luego, porque el micrófono la confundiría con tu voz. Si no llegas, cántala una octava más abajo.", va:"De momento va de", sigue:"Ver qué tono me va bien"}
+};
+function pantallaVoz(id) {
+  const c = id ? cancionDe(id) : null, v = vista.voz, volver = c ? `<a class="volver" href="#cancion-${c.id}">${icono("izq")}${esc(c.t)}</a>` : `<a class="volver" href="#herramientas-afinador">${icono("izq")}Herramientas</a>`;
+  let h;
+  if (v && v.fase) { const F = FASES[v.fase];
+    h = `<div class="afina"><h2>${F.t}</h2><p>${F.d}</p><div class="lectura"><span class="num" id="v-nota">…</span><b id="v-que" role="status">Te escucho</b></div>
+      <div class="franja ahora-suena"><b id="v-aguja" hidden></b></div><div class="extremos"><span>Grave</span><span>Aguda</span></div>
+      <button class="principal ancho" id="v-sigue" disabled>${F.sigue}</button><button class="plano" id="v-otra">Empezar esta parte de nuevo</button></div>`; }
+  else if (!S.voz) h = `<div class="afina"><p>${c ? "Para saber en qué tono te conviene cantarla, primero tengo que conocer tu voz." : "Vamos a buscar la zona en la que cantas a gusto."} Se tarda un par de minutos y solo hay que hacerlo una vez. Busca un sitio tranquilo y tararea un poco antes para no empezar en frío.</p><button class="principal ancho" data-voz="lo">${icono("micro")}Medir mi voz</button>${PRIVADO_VOZ}</div>`;
+  else {
+    const r = c && S.rangos[c.id];
+    h = `<div class="afina"><h2>Tu zona cómoda</h2><p>Va de <b>${nombreNota(S.voz.lo)}</b> a <b>${nombreNota(S.voz.hi)}</b>, y el número indica la octava. Irá creciendo según cantes, así que merece la pena repetir la medida cada dos o tres meses.</p>${franja(S.voz, "", "Tú")}${r ? franja(r, "can", "La canción") : ""}<div class="extremos"><span>Grave</span><span>Aguda</span></div>
+      ${r ? resultadoVoz(c, r) : c ? `<p>Ahora falta saber por qué notas se mueve ${esc(c.t)}.</p><button class="principal ancho" data-voz="can">${icono("micro")}Cantar la canción</button><p class="nota" style="margin-top:14px">Si prefieres hacerlo de oído, vuelve a la canción y sube o baja el tono hasta que el estribillo te salga cómodo.</p>` : '<a class="boton principal ancho" href="#canciones">Elegir una canción</a><p class="nota" style="margin-top:14px">En la pestaña Acordes de cada canción encontrarás el botón «Buscar mi tono».</p>'}
+      <button class="plano" data-voz="lo">Volver a medir mi voz</button></div>`;
+  }
+  return cabecera(c ? "Buscar mi tono" : "Tu voz", c ? esc(c.t) : "", volver) + `<section class="zona">${h}</section>`;
+}
+const PRIVADO_VOZ = '<p class="nota" style="margin:14px auto 0">Tu voz se analiza en tu propio dispositivo, sin grabarla ni enviarla a ningún sitio.</p>';
+function resultadoVoz(c, r) {
+  const p = propone(S.voz, r), hay = baseDe(c).length, m = hay ? (p.s ? maneras(c, p.s)[0] : {traste:c.cejilla || 0, ac:baseDe(c)}) : null;
+  return `<div class="tarjeta" style="text-align:left"><h2>${p.s ? "Te conviene " + (p.s < 0 ? "bajarla" : "subirla") + " " + Math.abs(p.s) + (Math.abs(p.s) === 1 ? " semitono" : " semitonos") : p.cabe ? "El tono original te va bien" : "Déjala en el tono original"}</h2>
+    <p>La has cantado entre ${nombreNota(r.lo)} y ${nombreNota(r.hi)}. ${p.cabe ? (p.s ? "Con el cambio queda dentro de tu zona cómoda." : "Cabe en tu zona sin tocar nada.") : "Abarca más notas de las que ahora te salen cómodas, y este es el punto medio, así que es normal que algún verso te cueste."}${p.octava ? ` Tendrás que cantarla una octava más ${p.octava < 0 ? "abajo" : "arriba"} de como lo has hecho.` : ""}</p>
+    ${m ? `<p>${comoSeToca(m.traste, m.ac)}</p><button class="principal ancho" data-usa-tono="${p.s}">Usar este tono</button>` : "<p>Todavía no tengo los acordes de esta canción. Cuando pegues la letra con ellos podrás aplicar el cambio.</p>"}
+    <p class="nota" style="margin:12px 0 0">Tómalo como un punto de partida. Canta el estribillo y, si aún te cuesta o te quedas corto, muévelo un semitono.</p></div><button data-voz="can" class="ancho">Volver a cantar la canción</button>`;
 }
 
 /* ---------- HERRAMIENTAS: una cada vez ---------- */
@@ -271,17 +318,20 @@ const utilAfinador = () => `<div class="afina">
   <h3 style="margin-top:26px">¿Prefieres de oído?</h3><p class="nota" style="margin-inline:auto">Toca una cuerda para oír su nota e iguálala con la guitarra. Si tienes el micrófono encendido, al tocarla le dices a la app cuál estás afinando.</p>
   <div class="cuerda6">${Audio_.CUERDAS.map((n, i) => `<button data-cuerda="${i}" aria-pressed="${Afinador.cuerda === i}" aria-label="Cuerda ${6 - i}, ${NOMBRES_CUERDA[i]}">${NOMBRES_CUERDA[i].split(" ")[0]}<small>${6 - i}ª</small></button>`).join("")}</div>
   <button id="af-auto" ${Afinador.cuerda === null ? "hidden" : ""}>Volver a detectar la cuerda sola</button>
-  <p class="nota" style="margin:14px auto 0">El sonido se analiza en tu propio dispositivo, sin grabarlo ni enviarlo a ningún sitio.</p></div>`;
+  <p class="nota" style="margin:14px auto 0">El sonido se analiza en tu propio dispositivo, sin grabarlo ni enviarlo a ningún sitio.</p>
+  <div class="tarjeta" style="text-align:left;margin-top:28px"><h2>¿Conoces tu voz?</h2><p>La app puede escuchar hasta dónde llegas cantando y buscar el tono que mejor te va en cada canción.</p><a class="boton" href="#voz">${icono("micro")}${S.voz ? "Ver mi voz" : "Medir mi voz"}</a></div></div>`;
 function utilMetronomo() {
   const m = Metronomo;
   return `<div class="metro oscura">
     <div class="ahora"><span class="num" id="m-ahora">${esc(verAc(m.acordes[0]))}</span><span class="luego" id="m-luego">${m.acordes.length > 1 ? "luego " + esc(verAc(m.acordes[1])) : ""}</span></div>
+    <p class="nota" id="m-cejilla" ${m.cejilla ? "" : "hidden"}>Suena con la cejilla en el traste ${m.cejilla}</p>
     <div class="golpes" id="m-golpes">${golpes()}</div>
     <div class="pulsos"><button data-bpm="-5" aria-label="Bajar 5">−5</button><div><span class="num" id="m-num">${m.bpm}</span>pulsos por minuto</div><button data-bpm="5" aria-label="Subir 5">+5</button></div>
     <input id="m-bpm" type="range" min="35" max="180" value="${m.bpm}" aria-label="Pulsos por minuto">
     <div class="fila junta" style="margin:8px 0 6px"><button class="miel crece" id="m-ir">${icono("play")}<span>Empezar</span></button><button id="m-tap">Marcar el pulso</button></div>
     <details><summary>Acordes y ritmo${icono("der")}</summary><div class="campos">
       <label style="grid-column:1/-1"><span>Acordes, uno por compás, separados por espacios</span><input id="m-ac" autocapitalize="off" spellcheck="false" value="${esc(m.acordes.map(a => a.replace(" fácil", "*").replace(" cejilla", "+")).join(" "))}"></label>
+      <label style="grid-column:1/-1"><span>Cejilla</span><select id="m-cej">${[0,1,2,3,4,5,6,7].map(n => `<option value="${n}" ${m.cejilla === n ? "selected" : ""}>${n ? "En el traste " + n : "Sin cejilla"}</option>`).join("")}</select></label>
       <p class="nota" id="m-mal" role="status" style="grid-column:1/-1;margin:0">Añade * para la versión fácil, como F*, y + para la de cejilla, como G+.</p>
       <label><span>Compás</span><select id="m-comp"><option value="4" ${m.comp === 4 ? "selected" : ""}>4/4</option><option value="6" ${m.comp === 6 ? "selected" : ""}>6/8</option></select></label>
       <label><span>Rasgueo</span><select id="m-pat">${Object.entries(PATRONES).map(([k, p]) => `<option value="${k}" ${m.patron === k ? "selected" : ""}>${p.t}</option>`).join("")}</select></label></div>

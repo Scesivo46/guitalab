@@ -12,6 +12,7 @@ Está hecho con HTML, CSS y JavaScript, sin instalar nada: abre `index.html` en 
 | `js/estado.js` | Lo que se guarda (progreso y letras) y el calendario | Con cuidado |
 | `js/audio.js` | Sonido de las cuerdas y metrónomo | Con cuidado |
 | `js/afinador.js` | Reconocer la nota del micrófono | Con cuidado |
+| `js/tono.js` | Cambiar el tono de una canción y medir la voz | Con cuidado |
 | `js/letra.js` | Entender una letra con acordes | Con cuidado |
 | `js/pantallas.js` (lo que se ve) y `js/app.js` | Dibujar las pantallas y responder a los toques | Con cuidado |
 

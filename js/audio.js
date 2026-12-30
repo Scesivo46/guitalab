@@ -39,10 +39,10 @@ const Audio_ = (() => {
     s.connect(g).connect(c.destination); s.start(cuando);
     if (corte) s.stop(corte + 0.25);
   }
-  function rasguea(nombre, cuando, haciaArriba, volumen, corte) {
-    const a = ACORDES[nombre]; if (!a) return;
+  function rasguea(nombre, cuando, haciaArriba, volumen, corte, cejilla) {
+    const a = formaDe(nombre); if (!a) return;
     const c = motor(); cuando = cuando || c.currentTime + 0.02;
-    let notas = [...a.trastes].map((t, i) => t === "x" ? null : CUERDAS[i] + Number(t)).filter(n => n !== null);
+    let notas = [...a.trastes].map((t, i) => t === "x" ? null : CUERDAS[i] + Number(t) + (cejilla || 0)).filter(n => n !== null);
     if (haciaArriba) notas = notas.slice(-4).reverse();
     notas.forEach((n, i) => suena(n, cuando + i * (haciaArriba ? 0.008 : 0.014), volumen || 0.22, corte));
   }
@@ -71,7 +71,7 @@ const PATRONES = {
 };
 const Metronomo = (() => {
   let reloj = null, sig = 0, paso = 0, compas = 0, cola = [];
-  const m = { bpm:70, comp:4, patron:"pulso", acordes:["G","D","Em","C"], sonar:true, clic:true, alPaso:null };
+  const m = { bpm:70, comp:4, patron:"pulso", acordes:["G","D","Em","C"], cejilla:0, sonar:true, clic:true, alPaso:null };
   const porPulso = () => m.comp === 6 ? 3 : 2;       // en 6/8 cada pulso tiene tres corcheas
   const pasos = () => m.comp === 6 ? 6 : 8;
   function programa() {
@@ -82,7 +82,7 @@ const Metronomo = (() => {
       if (m.clic && paso % porPulso() === 0) Audio_.clic(sig, paso === 0);
       if (m.sonar && golpe !== "-") {
         const quedan = pasos() - paso;
-        Audio_.rasguea(acorde, sig, golpe === "U", golpe === "U" ? 0.1 : (paso === 0 ? 0.2 : 0.15), sig + dur * Math.min(quedan, porPulso()));
+        Audio_.rasguea(acorde, sig, golpe === "U", golpe === "U" ? 0.1 : (paso === 0 ? 0.2 : 0.15), sig + dur * Math.min(quedan, porPulso()), m.cejilla);
       }
       cola.push({cuando:sig, paso, compas});
       sig += dur; paso++;

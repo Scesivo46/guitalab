@@ -16,6 +16,9 @@ const VACIO = () => ({
   rep: {},        // última vez que repasaste cada canción
   diario: {},     // cómo fue cada sesión y lo que apuntaste
   oido: {},       // aciertos entrenando el oído
+  tonos: {},      // canciones que has cambiado de tono: semitonos y traste de la cejilla
+  rangos: {},     // nota más grave y más aguda de cada canción que has medido
+  voz: null,      // tu nota más grave y tu nota más aguda
   copia: 0,       // cuándo hiciste la última copia
   crono: null     // bloque en marcha
 });
@@ -27,6 +30,10 @@ function limpia(o) {
   if (Array.isArray(o.cambios)) v.cambios = o.cambios.filter(c => c && typeof c.par === "string" && isFinite(c.n) && isFinite(c.f)).map(c => ({par:c.par, n:Number(c.n), f:Number(c.f)}));
   for (const k in v.diario) if (!ok(v.diario[k])) delete v.diario[k]; else v.diario[k] = {n:Number(v.diario[k].n) || 2, t:String(v.diario[k].t || ""), f:Number(v.diario[k].f) || 0};
   for (const k in v.oido) if (!Array.isArray(v.oido[k])) delete v.oido[k]; else v.oido[k] = v.oido[k].slice(0, 2).map(Number);
+  const rango = r => ok(r) && Number.isFinite(r.lo) && Number.isFinite(r.hi) && r.lo <= r.hi;
+  if (rango(o.voz)) v.voz = {lo:o.voz.lo, hi:o.voz.hi};
+  if (ok(o.rangos)) for (const k in o.rangos) if (rango(o.rangos[k])) v.rangos[k] = {lo:o.rangos[k].lo, hi:o.rangos[k].hi};
+  if (ok(o.tonos)) for (const k in o.tonos) { const t = o.tonos[k]; if (ok(t) && Number.isInteger(t.s) && Math.abs(t.s) <= 6 && Number.isInteger(t.c) && t.c >= 0 && t.c <= 7) v.tonos[k] = {s:t.s, c:t.c}; }
   v.copia = Number(o.copia) || 0;
   if (ok(o.crono)) v.crono = o.crono;
   return v;

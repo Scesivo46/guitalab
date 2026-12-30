@@ -318,12 +318,12 @@ const LECCIONES = [
   pregunta:"¿Qué parte de la canción cantas para decidir el tono?",
   respuesta:"La que contiene la nota más aguda, que casi siempre está en el estribillo.",
   pasos:[
-    "Canta el estribillo con la cejilla en el traste 1 y ponle una nota del 1 al 5 según lo cómodo que te haya resultado.",
-    "Repítelo sin cejilla y después con ella en los trastes 3 y 5, puntuando también cada intento.",
+    "Mide tu voz y la canción con el botón «Buscar mi tono», que te propondrá una altura de partida, y canta el estribillo en ella.",
+    "Repítelo un semitono más arriba y otro más abajo, puntuando cada intento del 1 al 5 según lo cómodo que te haya resultado.",
     "Quédate con el que mejor nota tenga, asegurándote de que en la estrofa no te obliga a bajar demasiado.",
-    "Al cerrar la sesión apunta el número de traste, porque ese va a ser tu tono para esta canción."],
+    "Deja puesto ese tono en la ficha de la canción, porque la letra y los acordes se quedarán ya cambiados."],
   cancion:"Canta la primera estrofa y el estribillo en el tono que has elegido, con un rasgueo por compás.",
-  meta:"Sabes en qué traste cantas esta canción sin forzar.", ver:"cómo encontrar tu tono para cantar con guitarra cejilla",
+  meta:"Sabes en qué tono cantas esta canción sin forzar.", ver:"cómo encontrar tu tono para cantar con guitarra cejilla", voz:true,
   metro:{bpm:60, comp:4, patron:"pulso", acordes:["Bm fácil","G","D","A"]} },
 { mes:4, t:"Suave y fuerte", teo:"Dinámica: contar una historia con volumen", prac:"Canción entera cantada con contrastes",
   explica:[
