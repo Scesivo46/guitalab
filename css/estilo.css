@@ -1,0 +1,242 @@
+/* ============================================================
+   IDENTIDAD
+   Turquesa: la piedra de la joyería country. Miel: la madera de
+   abeto de la tapa de una acústica. Petróleo: el fondo de noche.
+   Títulos en Caprasimo (letra de disco folk de los 70) y texto en
+   Nunito, redonda y fácil de leer a un metro, con la guitarra puesta.
+
+   MOBILE FIRST: lo de arriba es el móvil. Los bloques @media
+   (min-width) del final añaden cosas para tablet y ordenador.
+   ============================================================ */
+:root{color-scheme:light dark;
+  --fondo:light-dark(#fff,#0a1c21);--tinta:light-dark(#10292f,#e9f5f3);--suave:light-dark(#4d666b,#a3bfc0);
+  --hoja:light-dark(#e4f3f1,#12302f);--linea:light-dark(#c3dcd9,#264a4b);
+  --turquesa:#0a7378;--acento:light-dark(#0a6a6f,#6fd6cd);--petroleo:#0d3640;--miel:#ffc861;--noche:#0d2a31;
+  --menu:64px;--pie:calc(var(--menu) + env(safe-area-inset-bottom,0px));--lado:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding:16px 0 calc(var(--pie) + 90px)}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:var(--pie)}
+h1,h2,.num,.marca{font-family:Caprasimo,"Cooper Black",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:34px}h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;line-height:1.3;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:64ch}a{color:var(--acento)}b{font-weight:800}
+main{outline:0}
+.zona{padding:22px var(--lado) 32px}.zona>*{max-width:1080px;margin-inline:auto}
+.zona.tono{background:var(--hoja)}
+.nota{font-size:15px;color:var(--suave)}
+.icono{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Botones: uno principal por pantalla, los demás discretos ---------- */
+button,.boton{font:800 16px/1.2 Nunito,system-ui,sans-serif;min-height:48px;padding:10px 18px;border-radius:14px;border:0;background:var(--hoja);color:var(--acento);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tono button,.tono .boton{background:var(--fondo)}
+.principal,.tono .principal{background:var(--turquesa);color:#fff}
+.miel,.tono .miel{background:var(--miel);color:#10292f}
+.ancho{width:100%}
+.plano,.tono .plano{background:none;padding-inline:8px}
+button:active,.boton:active{transform:scale(.98)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.oscura :focus-visible{outline-color:var(--miel)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.fila.junta{flex-wrap:nowrap}.crece{flex:1}
+
+/* Selector de pestañas: siempre en una línea */
+.pestanas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--hoja);padding:4px;border-radius:16px;margin-bottom:22px!important}
+.pestanas button,.pestanas a{background:none;color:var(--tinta);min-height:46px;padding:4px;border-radius:12px;font:700 15px/1.2 Nunito,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;text-align:center}
+.pestanas [aria-pressed=true],.pestanas [aria-current]{background:var(--turquesa);color:#fff}
+.pestanas .icono{width:18px;height:18px;stroke-width:3}
+
+input,select,textarea{font:16px/1.4 Nunito,system-ui,sans-serif;color:var(--tinta);background:var(--fondo);border:2px solid var(--linea);border-radius:14px;padding:10px 14px;min-height:48px;max-width:100%}
+textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;min-height:190px;resize:vertical;display:block}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--turquesa);width:100%}
+input[type=checkbox]{min-height:0;width:26px;height:26px;accent-color:var(--turquesa);margin:0;flex:none}
+label.fila{min-height:48px;cursor:pointer}
+
+/* ---------- Menú: abajo en el móvil, al alcance del pulgar ---------- */
+#menu{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:3fr 4fr 5fr 3fr;background:var(--fondo);border-top:1px solid var(--linea);padding:0 6px env(safe-area-inset-bottom,0px)}
+#menu .marca{display:none}
+#menu a{height:var(--menu);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--suave);text-decoration:none;font-size:13px;font-weight:700}
+#menu a svg{width:46px;height:28px;padding:2px 11px;border-radius:14px}
+#menu a[aria-current]{color:var(--acento)}#menu a[aria-current] svg{background:var(--turquesa);color:#fff}
+.enfocada #menu{display:none}
+
+/* ---------- Cabeceras ---------- */
+.oscura{background:var(--petroleo);color:#fff}.oscura a{color:inherit}.oscura .nota{color:#b9dbda}
+.oscura button,.oscura .boton{background:#1d4d57;color:#fff}.oscura .miel{background:var(--miel);color:#10292f}
+.cab{background:var(--petroleo);color:#fff;padding:22px var(--lado)}.cab>*{max-width:1080px;margin-inline:auto}
+.cab p{margin:6px 0 0;color:#cfe7e5}.cab a{color:inherit}
+.volver{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0 0 -6px!important;text-decoration:none;font-weight:700}
+
+/* Portada: la tapa de una guitarra. Al tocarla, suena */
+.portada .tapa{display:block;width:100%;height:132px;padding:0;border-radius:0;background:var(--miel);position:relative;overflow:hidden}
+.portada .tapa:active{transform:none}
+.portada .tapa svg{position:absolute;inset:0;width:100%;height:100%}
+.portada .tapa .marca{position:absolute;left:var(--lado);top:16px;font-size:25px;color:#10292f;background:var(--miel);padding-right:8px;border-radius:8px}
+.tapa:active .cuerdas-tapa{animation:vibra .12s 4}
+@keyframes vibra{50%{transform:translateY(1.5px)}}
+.portada .texto{padding:12px var(--lado) 24px}
+.portada h1{margin:4px 0 10px}
+.semana{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0 -8px}
+.semana button{background:none;width:48px;padding:0}.semana span{text-align:center;font-size:15px;line-height:1.3}.semana span b{display:block;font-size:16px}
+.portada .cancion{display:flex;align-items:center;gap:10px;min-height:48px;text-decoration:none;margin-bottom:14px;line-height:1.3}
+.portada .cancion .icono{color:var(--miel)}.portada .cancion small{display:block;font-size:14px;color:#b9dbda}
+
+/* ---------- Pasos de la sesión (la púa marca lo hecho) ---------- */
+.pasos-ses{list-style:none;margin:0;padding:0}
+.pasos-ses a{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;text-decoration:none;color:inherit;border-bottom:1px solid var(--linea);font-weight:700}
+.pasos-ses li:last-child a{border:0}
+.pasos-ses small{font-size:15px;font-weight:600;color:var(--suave)}
+.pua{width:34px;height:36px;display:block}.pua path{fill:var(--hoja);stroke:var(--linea);stroke-width:1.5}.pua text{font:800 13px Nunito,sans-serif;fill:var(--tinta);text-anchor:middle}
+.si .pua path{fill:var(--miel);stroke:var(--miel)}.si .pua text{fill:#10292f}
+[aria-current=step] .pua path,.toca .pua path{fill:var(--turquesa);stroke:var(--turquesa)}[aria-current=step] .pua text,.toca .pua text{fill:#fff}
+
+/* ---------- Modo práctica: un paso cada vez ---------- */
+.enfocada{--menu:0px}
+.practica{padding:8px var(--lado) 150px;max-width:760px;margin-inline:auto}
+.practica .tope{display:flex;align-items:center;gap:8px;margin:0 -8px 14px}
+.practica .tope .plano{width:48px;color:var(--tinta)}
+.avance{flex:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.avance i{height:7px;border-radius:9px;background:var(--linea)}.avance i.si{background:var(--turquesa)}.avance i.toca{background:var(--miel)}
+.practica h1{margin-bottom:14px}
+.practica .lateral{display:none}
+.dentro ol,.dentro ul{padding-left:0;list-style:none;margin:0 0 18px;counter-reset:n var(--desde,0)}
+.dentro li{counter-increment:n;position:relative;padding:0 0 16px 44px;max-width:62ch}
+.dentro li::before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--hoja);color:var(--acento);font-weight:800;display:grid;place-items:center;font-size:16px}
+.repaso{background:var(--hoja);border-radius:14px;padding:4px 16px;margin-bottom:12px;max-width:64ch}
+.repaso summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;gap:8px}
+.mandos{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--petroleo);color:#fff;padding:12px var(--lado) calc(12px + env(safe-area-inset-bottom,0px))}
+.mandos>div{max-width:724px;margin:auto;display:flex;align-items:center;gap:10px}
+.mandos .num{font-size:30px;font-variant-numeric:tabular-nums;min-width:2.75em}
+.mandos button,.mandos .boton{background:#1d4d57;color:#fff}.mandos .miel{background:var(--miel);color:#10292f}
+.redondo{width:52px;height:52px;border-radius:50%;padding:0;flex:none}
+.con-regreso .atril{padding-bottom:70px}.con-regreso main{padding-bottom:70px}
+.regreso{position:fixed;z-index:6;left:0;right:0;width:max-content;margin-inline:auto;bottom:calc(var(--pie) + 12px);background:var(--miel)!important;color:#10292f!important;border-radius:30px;white-space:nowrap;box-shadow:0 4px 16px #0005}
+
+.tarjeta{background:var(--hoja);border-radius:18px;padding:18px;margin:16px 0;max-width:64ch}.tarjeta h2{font-size:22px;margin:4px 0 14px}.tarjeta .boton,.tarjeta button{background:var(--fondo)}.tarjeta .principal{background:var(--turquesa)}.tarjeta details[open]>summary{display:none}
+.tab{margin:18px 0}.tab pre{overflow-x:auto;background:var(--petroleo);color:#fff;border-radius:16px;padding:16px;font:15px/1.35 ui-monospace,Menlo,Consolas,monospace;margin:8px 0 10px}
+.valora,.opciones{display:grid;gap:8px;margin:10px 0 12px}.opciones{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.valora [aria-pressed=true]{background:var(--turquesa);color:#fff}
+.opciones .acierto{background:var(--miel);color:#10292f;opacity:1}
+
+/* ---------- Listas de canciones ---------- */
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;align-items:center;border-bottom:1px solid var(--linea)}
+.lista a{flex:1;display:flex;align-items:center;gap:12px;padding:10px 0;min-height:66px;text-decoration:none;color:inherit;line-height:1.3}
+.lista .nota{display:block}.lista .mesito{width:42px;height:42px;border-radius:12px;background:var(--hoja);color:var(--acento);display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+.lista .ahora-toca .mesito{background:var(--miel);color:#10292f}
+.lista button{background:none;padding:0;width:48px;color:var(--suave)}.lista button[aria-pressed=true]{color:var(--acento)}.lista button[aria-pressed=true] svg{fill:currentColor}
+.lista .falta{color:var(--acento);font-weight:700}
+.fichas{display:flex;gap:8px;overflow-x:auto;margin:12px calc(var(--lado)*-1) 8px!important;padding:3px var(--lado);scrollbar-width:none}.fichas::-webkit-scrollbar{display:none}
+.fichas button{flex:none;min-height:44px;padding:6px 16px;border-radius:30px;font-size:15px;font-weight:700}
+.fichas [aria-pressed=true],.eligeac [aria-pressed=true]{background:var(--turquesa)!important;color:#fff!important}
+
+/* ---------- Letra ---------- */
+.guia{background:var(--hoja);border-radius:20px;padding:20px 18px}
+.guia ol{list-style:none;padding:0;margin:16px 0 0;counter-reset:n}
+.guia ol>li{counter-increment:n;position:relative;padding:0 0 20px 44px}.guia ol>li:last-child{padding-bottom:0}
+.guia ol>li::before{content:counter(n);position:absolute;left:0;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--turquesa);color:#fff;font-weight:800;display:grid;place-items:center}
+.guia ol .boton,.guia ol button{background:var(--fondo);margin-top:8px}.guia ol .principal{background:var(--turquesa)}
+.guia ol>li.caja{padding-left:0}.guia ol>li.caja>label{display:block;padding-left:44px;margin-bottom:10px}
+.muestra{background:var(--fondo);border-radius:14px;padding:12px 16px;margin-top:14px}
+.letra{font-size:var(--tam,19px);padding-bottom:45vh}
+.letra .l{margin-bottom:.5em;line-height:1.3;overflow-wrap:anywhere}.letra .v{height:1em}.letra h3{margin:1.2em 0 .4em;color:var(--suave);font-size:.85em}
+.letra .p{display:inline-block;vertical-align:bottom}.letra .p b{display:block;color:var(--acento);font-size:.88em;height:1.35em;padding-right:.35em}
+.letra .p b:empty{padding:0}.letra .sin b{display:none}
+.letra.colocar .p{background:var(--hoja);border-radius:8px;font:inherit;padding:2px 6px;margin:0 0 4px;color:inherit;min-height:48px;min-width:44px;text-align:left}
+.eligeac{position:sticky;top:0;z-index:3;background:var(--fondo);padding:10px 0;margin-bottom:8px}
+.eligeac .fichas{margin-block:6px 0!important}.eligeac .fichas button{min-width:52px}
+.atril{position:fixed;left:0;right:0;bottom:var(--pie);z-index:5;background:var(--petroleo);color:#fff;padding:8px var(--lado)}
+.atril>div{max-width:760px;margin:auto;display:flex;align-items:center;gap:8px}.atril label{flex:1;font-size:13px;line-height:1.2}.atril input{min-height:26px;accent-color:var(--miel)}
+.atril button{background:#1d4d57;color:#fff;width:48px;padding:0}.atril .miel{background:var(--miel);color:#10292f}
+.panel{display:none}.ficha[data-tab=letra] .p-letra,.ficha[data-tab=acordes] .p-acordes,.ficha[data-tab=cantar] .p-cantar{display:block}
+.ficha:not([data-tab=letra]) .atril{display:none}
+.pasos{list-style:none;padding:0;margin:0}.pasos li{border-bottom:1px solid var(--linea)}.pasos label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px 0;cursor:pointer;align-items:start}
+.tabla{border-collapse:collapse;width:100%;max-width:620px;margin-bottom:12px}.tabla td{border-bottom:1px solid var(--linea);padding:10px 12px 10px 0;vertical-align:top}
+
+/* ---------- Acordes ---------- */
+.acordes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-bottom:14px}
+.ac,.tono .ac{background:var(--hoja);color:var(--tinta);padding:10px 8px 6px;display:block;text-align:center;border-radius:16px;font-size:18px}
+.ac svg{display:block;width:100%;max-width:112px;margin:auto;height:auto}.ac small{display:block;font-weight:600;font-size:13px;color:var(--suave);line-height:1.25}
+.chip{display:grid;place-items:center;background:var(--hoja);border-radius:16px;padding:8px;font-weight:800;min-height:48px}
+
+/* ---------- Afinador ---------- */
+.afina{max-width:560px!important;text-align:center}
+.lectura .num{font-size:52px;display:block;min-height:58px}.lectura b{font-size:19px;display:block;min-height:30px}
+.aguja{position:relative;height:96px;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#ffffff2e calc(10% - 2px) 10%) 1px 0,var(--petroleo);border-radius:20px;overflow:hidden;margin:12px 0 6px}
+.aguja::before{content:"";position:absolute;inset:0 44%;background:#2a6670}
+.aguja b{position:absolute;top:10px;bottom:10px;left:50%;width:8px;min-height:0;margin-left:-4px;border-radius:9px;background:#fff;transition:left .12s}
+.aguja.bien::before{background:var(--miel)}.aguja.bien b{background:#10292f}
+.extremos{display:flex;justify-content:space-between;font-size:14px;color:var(--suave);margin-bottom:18px}
+.cuerda6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:8px 0 16px}
+.cuerda6 button{padding:6px 0;flex-direction:column;gap:0;min-height:64px;font-size:18px;color:var(--tinta)}.cuerda6 small{font-size:13px;font-weight:600}
+.cuerda6 [aria-pressed=true]{background:var(--turquesa);color:#fff}
+
+/* ---------- Metrónomo ---------- */
+.metro{background:var(--petroleo);color:#fff;border-radius:22px;padding:18px;max-width:640px!important}
+.metro .nota{color:#b9dbda}.metro button{background:#1d4d57;color:#fff}.metro button.miel{background:var(--miel);color:#10292f}
+.metro select,.metro input:not([type=range]):not([type=checkbox]){background:var(--noche);color:#fff;border-color:#3b6b74;width:100%}
+.metro input[type=range],.metro input[type=checkbox]{accent-color:var(--miel)}
+.ahora{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:76px}.ahora .num{font-size:64px}.ahora .luego{font-size:20px;font-weight:700;color:#b9dbda}
+.golpes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:8px 0 14px}
+.golpes span{height:48px;border-radius:10px;background:#1d4d57;display:grid;place-items:center;font-size:20px;font-weight:800}
+.golpes span.fuerte{box-shadow:inset 0 -4px #6fd6cd}.golpes span.on{background:var(--miel);color:#10292f}
+.pulsos{display:flex;align-items:center;gap:8px;justify-content:center;text-align:center}.pulsos .num{font-size:44px;display:block}.pulsos div{flex:1;line-height:1.2;font-size:14px}
+.metro summary{min-height:48px;display:flex;align-items:center;font-weight:800;cursor:pointer;gap:8px}
+.campos{display:grid;gap:12px}.campos label>span{display:block;font-size:15px;margin-bottom:4px}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+summary>.icono:last-child{margin-left:auto;transition:transform .15s}details[open]>summary>.icono:last-child{transform:rotate(90deg)}
+
+/* ---------- Mi año ---------- */
+.mastil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 0;margin-top:18px!important}
+.mastil a{position:relative;height:74px;background:#5a3a2a;border-right:3px solid #d9cdbb;text-decoration:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:14px;font-weight:800;color:#fff;overflow:hidden}
+.mastil a::before{content:"";position:absolute;inset:8px 0 32px;background:repeating-linear-gradient(#e6dccb 0 1.5px,transparent 1.5px 6px)}
+.mastil i{position:absolute;left:50%;top:22px;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff}
+.mastil i.b{left:35%}.mastil i.c{left:65%}
+.mastil div{position:absolute;inset:auto 0 0;height:5px;background:#3d271c}.mastil div b{display:block;height:100%;background:var(--miel)}
+.mastil a.aqui{background:var(--turquesa)}.mastil a.aqui span{background:var(--miel);color:#10292f;padding:0 8px;border-radius:20px}
+.datos{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;line-height:1.25}.datos .num{font-size:40px;display:block;color:var(--acento)}
+.mes{border-bottom:1px solid var(--linea)}
+.mes>summary{display:flex;align-items:center;gap:12px;min-height:66px;cursor:pointer;line-height:1.3}.mes>summary b{display:block;font-size:18px}
+.sem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 14px;border-radius:14px;text-decoration:none;color:inherit;align-items:center;min-height:48px;line-height:1.35}
+.sem:nth-of-type(odd){background:var(--hoja)}.sem .nota{display:block}.sem.actual{outline:3px solid var(--miel);outline-offset:-3px}
+.tres{display:flex;gap:4px}.tres i{width:13px;height:13px;border-radius:50%;border:2px solid var(--suave)}.tres i.si{background:var(--miel);border-color:var(--miel)}
+.mes .cuerpo{padding-bottom:16px}
+.barras div{display:grid;grid-template-columns:60px minmax(0,1fr) 34px;gap:10px;align-items:center;margin-bottom:6px;font-size:15px}.barras i{display:block;height:18px;background:var(--turquesa);border-radius:0 9px 9px 0;min-width:4px}
+#aviso{position:fixed;left:50%;bottom:calc(var(--pie) + 84px);transform:translateX(-50%);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:14px;font-weight:700;z-index:9;width:max-content;max-width:calc(100vw - 36px)}#aviso:empty{display:none}
+
+/* ============================================================
+   TABLET (desde 700 px): el menú pasa a un lateral
+   ============================================================ */
+@media(min-width:700px){
+  :root{--menu:0px;--rail:104px;--lado:32px}
+  h1{font-size:44px}h2{font-size:28px}
+  body{padding-left:var(--rail)}.enfocada{padding-left:0;--rail:0px}
+  #menu{inset:0 auto 0 0;width:var(--rail);border:0;border-right:1px solid var(--linea);display:flex;flex-direction:column;padding:14px 6px;gap:6px;overflow-y:auto}
+  #menu .marca{display:grid;place-items:center;margin-bottom:8px;flex:none}#menu .marca svg{width:48px;height:48px}#menu .marca span{display:none}
+  #menu a{height:64px;flex:none}
+  .atril,.mandos{left:var(--rail)}.con-regreso .atril{padding-bottom:70px}.con-regreso main{padding-bottom:70px}
+.regreso{left:var(--rail)}#aviso{left:calc(50% + var(--rail)/2)}
+  .portada{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .portada .tapa{height:auto;min-height:340px;order:2}.portada .tapa .marca{display:none}
+  .portada .texto{padding:26px var(--lado) 32px;align-self:center}.portada .texto .ancho{width:auto;min-width:260px}
+  .cab{padding-block:30px}.zona{padding-block:30px 44px}
+  .lista.doble{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+  .datos{grid-template-columns:repeat(4,1fr)}
+  .mastil{grid-template-columns:repeat(12,minmax(0,1fr))}.mastil a{height:110px}.mastil a::before{inset:12px 0 40px;background:repeating-linear-gradient(#e6dccb 0 2px,transparent 2px 11px)}.mastil i{top:38px}.mastil i.b{left:50%;top:26px}.mastil i.c{left:50%;top:50px}
+  .campos{grid-template-columns:1fr 1fr}.valora{grid-template-columns:repeat(3,1fr)}#oido{margin-top:0!important}
+  .aguja{height:120px}.pestanas{max-width:620px!important;margin-left:0!important}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  .afina,.metro{margin-left:0!important}
+  .guia{padding:28px}.practica{padding-top:18px}
+  .acordes{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+}
+/* Tablet en horizontal y ordenador: letra y acordes a la vez */
+@media(min-width:1000px){
+  :root{--rail:200px}
+  #menu{padding:20px 14px}#menu a{flex-direction:row;justify-content:flex-start;gap:10px;height:52px;font-size:16px;padding:0 6px;border-radius:14px}
+  #menu .marca{display:flex;align-items:center;gap:10px;justify-content:flex-start;font-size:22px;padding-left:4px;margin-bottom:18px}#menu .marca span{display:block}#menu .marca svg{width:44px;height:44px}
+  .ficha .zona{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 48px;max-width:1144px;margin:auto}.ficha .zona>*{margin:0;width:100%}
+  .ficha .pestanas{display:none}.ficha .panel{display:block!important}.p-letra{grid-row:1/3}.p-cantar{margin-top:32px!important}
+  .ficha .atril{display:block!important}
+  .practica{max-width:1080px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 48px}.practica .tope{grid-column:1/-1}.practica .lateral{display:block}
+}
+@media(max-width:359px){:root{--lado:14px}.pestanas button,.pestanas a{font-size:13px;padding:0;letter-spacing:-.02em}.metro .fila button{padding-inline:10px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

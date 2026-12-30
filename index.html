@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GuitaLab</title>
+<meta name="claude:search" content="Curso personal de guitarra de un año, en español, pensado para el móvil. Guía sesiones de 40 minutos paso a paso, con teoría, práctica, canción del mes y ejercicios para cantar tocando. Incluye afinador, metrónomo con acordes, diagramas, letras con acordes y progreso. Aspecto turquesa y miel, con la tapa de una guitarra acústica en la portada.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d3640">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="iconos/icono-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<nav id="menu" aria-label="Secciones"></nav>
+<main id="pantalla" tabindex="-1"></main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<!-- El orden importa: primero los datos, después las piezas y al final la app -->
+<script src="datos/lecciones.js"></script>
+<script src="datos/canciones.js"></script>
+<script src="datos/acordes.js"></script>
+<script src="js/estado.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/afinador.js"></script>
+<script src="js/letra.js"></script>
+<script src="js/pantallas.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
