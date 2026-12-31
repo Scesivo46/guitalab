@@ -59,7 +59,7 @@ function deslizar(si) {
   if (desl) { cancelAnimationFrame(desl.id); desl = null; }
   const b = $("#desliza"), L = $("#letra"); if (b) { b.innerHTML = icono(si ? "pausa" : "play"); b.setAttribute("aria-label", si ? "Parar" : "Avanzar sola"); }
   if (!si || !L) return;
-  const arriba = L.getBoundingClientRect().top; if (arriba > 20) scrollBy(0, arriba - 20);   // empieza con la letra arriba
+  const arriba = (L.querySelector(".chuleta") || L).getBoundingClientRect().top; if (arriba > 0) scrollBy(0, arriba);   // empieza con los acordes y la letra arriba
   desl = {antes: performance.now(), pos: scrollY}; sinDormir();
   const paso = t => {
     if (!desl) return;
@@ -256,6 +256,8 @@ document.addEventListener("input", ev => {
   }
   else if (e.dataset.paso) { const p = Number(e.dataset.paso); S.paso[e.dataset.id] = e.checked ? p : p - 1; guarda(); document.querySelectorAll("[data-paso]").forEach(x => x.checked = Number(x.dataset.paso) <= S.paso[e.dataset.id]); }
 });
+// Recuerda si has plegado los dibujos de los acordes (toggle no sube por la página, por eso el true)
+document.addEventListener("toggle", ev => { if (ev.target.className === "chuleta") vista.chuleta = ev.target.open; }, true);
 document.addEventListener("change", ev => { if (ev.target.id === "r-archivo" && ev.target.files[0]) ev.target.files[0].text().then(recupera); });
 
 /* ---------- Arranque ---------- */

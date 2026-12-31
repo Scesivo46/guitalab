@@ -237,6 +237,13 @@ function versos(texto, poner, d) {
     return `<div class="l ${hay ? "" : "sin"}">${z.map((x, k) => x.s ? " " : `<${poner ? `button data-trozo="${i},${k}"` : "span"} class="p"><b>${esc(mueve(x.c, d))}</b>${esc(x.w) || "&nbsp;"}</${poner ? "button" : "span"}>`).join("")}</div>`;
   }).join("");
 }
+// La chuleta: el dibujo de cada acorde de la letra, tal y como lo tocas en tu tono.
+// Se queda arriba mientras la letra avanza, y se puede plegar.
+function chuleta(c, texto) {
+  const T = tonoDe(c), suyos = acordesEn(texto), l = suyos.length ? suyos : (c.ac || []); if (!l.length) return "";
+  const ac = [...new Set(l.map(a => T.d ? mueve(verAc(a), T.d) : a === "G" && (c.ac || []).includes("G4") ? "G4" : a))];
+  return `<details class="chuleta" ${vista.chuleta === false ? "" : "open"}><summary>Acordes${T.traste ? ` con la cejilla en el traste ${T.traste}` : ""}${icono("der")}</summary><div>${ac.map(a => botonAcorde(a, false, T.traste)).join("")}</div></details>`;
+}
 function zonaLetra(c) {
   const id = c.id, d = tonoDe(c).d, texto = S.letras[id], borr = S.borrador[id] !== undefined ? S.borrador[id] : texto || "";
   const caja = `<textarea id="texto-letra" data-id="${id}" spellcheck="false" placeholder="Pega aquí la letra">${esc(borr)}</textarea><p class="nota" id="resumen" role="status" style="margin:8px 0 12px">${resumenLetra(borr)}</p>`;
@@ -255,7 +262,7 @@ function zonaLetra(c) {
       <div class="letra colocar" id="letra" style="--tam:${vista.tam || 19}px">${versos(texto, true, d)}</div>`;
   }
   return `${acordesEn(texto).length ? "" : `<div class="guia" style="margin-bottom:18px"><h3>Esta letra no tiene acordes</h3><p>Puedes ponerlos tú eligiendo el acorde y tocando la palabra en la que cambia. Solo hay que hacerlo una vez.</p><button class="principal" data-colocar="${id}">Colocar los acordes</button></div>`}
-    <div class="letra" id="letra" style="--tam:${vista.tam || 19}px"><div class="fila" style="font-size:16px;margin-bottom:14px">${acordesEn(texto).length ? `<button class="solo-movil" data-tab="acordes">Cambiar el tono</button><button data-colocar="${id}">Cambiar acordes</button>` : ""}<button data-editar="${id}">Editar texto</button></div>${versos(texto, false, d)}</div>
+    <div class="letra" id="letra" style="--tam:${vista.tam || 19}px"><div class="fila" style="font-size:16px;margin-bottom:14px">${acordesEn(texto).length ? `<button class="solo-movil" data-tab="acordes">Cambiar el tono</button><button data-colocar="${id}">Cambiar acordes</button>` : ""}<button data-editar="${id}">Editar texto</button></div>${chuleta(c, texto)}${versos(texto, false, d)}</div>
     <div class="atril"><div><button class="redondo miel" id="desliza" aria-label="Avanzar sola">${icono("play")}</button><label>Velocidad de avance<input id="vel" type="range" min="1" max="20" value="${vista.vel || 6}"></label><button data-tam="-2" aria-label="Letra más pequeña">A−</button><button data-tam="2" aria-label="Letra más grande">A+</button></div></div>`;
 }
 

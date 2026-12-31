@@ -148,6 +148,11 @@ label.fila{min-height:48px;cursor:pointer}
 .letra .l{margin-bottom:.5em;line-height:1.3;overflow-wrap:anywhere}.letra .v{height:1em}.letra h3{margin:1.2em 0 .4em;color:var(--suave);font-size:.85em}
 .letra .p{display:inline-block;vertical-align:bottom}.letra .p b{display:block;color:var(--acento);font-size:.88em;height:1.35em;padding-right:.35em}
 .letra .p b:empty{padding:0}.letra .sin b{display:none}
+.chuleta{position:sticky;top:0;z-index:3;background:var(--fondo);border-bottom:1px solid var(--linea);margin:0 calc(var(--lado)*-1) 18px;padding:0 var(--lado) 8px;font-size:16px}
+.chuleta summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:700;color:var(--suave);cursor:pointer}
+.chuleta>div{display:flex;gap:8px;overflow-x:auto;margin:0 calc(var(--lado)*-1);padding:3px var(--lado);scrollbar-width:none}.chuleta>div::-webkit-scrollbar{display:none}
+.chuleta .ac{flex:none;width:84px;padding:6px 5px 2px;border-radius:12px;font-size:16px;line-height:1.1}.chuleta .chip{flex:none;min-width:56px;border-radius:12px}
+@media(max-height:500px){.chuleta{position:static}}
 .letra.colocar .p{background:var(--hoja);border-radius:8px;font:inherit;padding:2px 6px;margin:0 0 4px;color:inherit;min-height:48px;min-width:44px;text-align:left}
 .eligeac{position:sticky;top:0;z-index:3;background:var(--fondo);padding:10px 0;margin-bottom:8px}
 .eligeac .fichas{margin-block:6px 0!important}.eligeac .fichas button{min-width:52px}
@@ -243,6 +248,7 @@ summary>.icono:last-child{margin-left:auto;transition:transform .15s}details[ope
   #menu .marca{display:flex;align-items:center;gap:10px;justify-content:flex-start;font-size:22px;padding-left:4px;margin-bottom:18px}#menu .marca span{display:block}#menu .marca svg{width:44px;height:44px}
   .ficha .zona{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 48px;max-width:1144px;margin:auto}.ficha .zona>*{margin:0;width:100%}
   .ficha .pestanas{display:none}.ficha .panel{display:block!important}.p-letra{grid-row:1/3}.p-cantar{margin-top:32px!important}
+  .chuleta{margin-inline:0;padding-inline:0}.chuleta>div{margin-inline:0;padding-inline:3px}
   .ficha .atril{display:block!important}.solo-movil{display:none}
   .practica{max-width:1080px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:0 48px}.practica .tope{grid-column:1/-1}.practica .lateral{display:block}
 }
